@@ -15,6 +15,7 @@ import {
 
 import { authClient } from '@/lib/auth/auth-client';
 import Image from 'next/image';
+import { toast } from 'sonner';
 
 const navLinks = [
   {
@@ -48,6 +49,7 @@ export const Navbar = () => {
     setProfileMenuOpen(false);
     setMobileMenuOpen(false);
 
+    toast.success('You have been logged out successfully.');
     router.push('/');
     router.refresh();
   };
@@ -57,7 +59,7 @@ export const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#e5ded5] bg-[#f7f3ed]/95 backdrop-blur-xl">
+    <header className="w-full sticky top-0 z-50 border-b border-[#e5ded5] bg-[#f7f3ed]/95 backdrop-blur-xl">
       <div className="container-custom">
         <div className="flex h-19 items-center justify-between gap-6">
           {/* Logo */}
