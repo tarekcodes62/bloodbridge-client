@@ -1,0 +1,34 @@
+:root {
+  /* Brand Colors */
+  --brand-primary: #641c32;
+  --brand-secondary: #a8324a;
+  --brand-accent: #d9b99b;
+
+  /* Background */
+  --background: #f7f3ed;
+  --surface: #ffffff;
+  --surface-muted: #eee8e0;
+
+  /* Text */
+  --foreground: #253b3b;
+  --muted-foreground: #737773;
+
+  /* Borders */
+  --border: #e5ded5;
+
+  /* Status Colors */
+  --success: #287a58;
+  --warning: #b7791f;
+  --danger: #c43d4f;
+  --info: #3976a5;
+
+  /* Radius */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+
+  /* Shadows */
+  --shadow-soft: 0 8px 30px rgba(37, 59, 59, 0.06);
+  --shadow-card: 0 12px 40px rgba(100, 28, 50, 0.07);
+}
