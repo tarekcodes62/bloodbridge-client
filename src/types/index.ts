@@ -24,3 +24,5 @@ export type {
 export type { Funding } from './funding';
 
 export type { DashboardStatistics } from './dashboard';
+
+export type { District, Upazila } from './location';
