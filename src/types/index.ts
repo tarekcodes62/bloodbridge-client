@@ -20,3 +20,7 @@ export type {
   CreateDonationRequestInput,
   UpdateDonationRequestInput,
 } from './donation-request';
+
+export type { Funding } from './funding';
+
+export type { DashboardStatistics } from './dashboard';
