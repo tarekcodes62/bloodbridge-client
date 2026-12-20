@@ -1,14 +1,19 @@
-import { BloodGroupsSection } from '@/components/home/blood-groups-section';
 import { HeroSection } from '@/components/home/hero-section';
-import React from 'react';
+import { BloodGroupsSection } from '@/components/home/blood-groups-section';
+import { MissionSection } from '@/components/home/mission-section';
+import { HowItWorksSection } from '@/components/home/how-it-works-section';
+import { CTASection } from '@/components/home/cta-section';
+import { ContactSection } from '@/components/home/contact-section';
 
-const page = () => {
+export default function HomePage() {
   return (
-    <div>
+    <>
       <HeroSection />
       <BloodGroupsSection />
-    </div>
+      <MissionSection />
+      <HowItWorksSection />
+      <CTASection />
+      <ContactSection />
+    </>
   );
-};
-
-export default page;
+}
