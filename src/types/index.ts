@@ -12,3 +12,11 @@ export type UserRole = (typeof USER_ROLES)[number];
 export type UserStatus = (typeof USER_STATUSES)[number];
 
 export type DonationRequestStatus = (typeof DONATION_REQUEST_STATUSES)[number];
+
+export type { User, UserProfile, AdminUser } from './user';
+
+export type {
+  DonationRequest,
+  CreateDonationRequestInput,
+  UpdateDonationRequestInput,
+} from './donation-request';
