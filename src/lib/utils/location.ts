@@ -3,15 +3,15 @@ import upazilasJson from '@/data/bangladesh/upazilas.json';
 
 import type { District, Upazila } from '@/types/location';
 
-type JsonData = {
+type GeoJsonEntry = {
   type: string;
   data?: unknown[];
 };
 
-const getJsonData = (json: JsonData[]): unknown[] => {
-  const dataEntry = json.find(item => item.type === 'data');
+const getJsonData = (json: GeoJsonEntry[]): unknown[] => {
+  const tableEntry = json.find(item => item.type === 'table');
 
-  return dataEntry?.data ?? [];
+  return Array.isArray(tableEntry?.data) ? tableEntry.data : [];
 };
 
 const districts = getJsonData(districtsJson) as District[];
@@ -21,6 +21,6 @@ export const getDistricts = (): District[] => districts;
 
 export const getUpazilas = (): Upazila[] => upazilas;
 
-export const getUpazilasByDistrictId = (districtId: number): Upazila[] => {
+export const getUpazilasByDistrictId = (districtId: string): Upazila[] => {
   return upazilas.filter(upazila => upazila.district_id === districtId);
 };

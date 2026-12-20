@@ -1,13 +1,13 @@
 export interface District {
-  id: number;
-  division_id: number;
+  id: string;
+  division_id: string;
   name: string;
   bn_name: string;
 }
 
 export interface Upazila {
-  id: number;
-  district_id: number;
+  id: string;
+  district_id: string;
   name: string;
   bn_name: string;
 }

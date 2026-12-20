@@ -2,6 +2,15 @@
 
 import { getDistricts, getUpazilasByDistrictId } from '@/lib/utils/location';
 
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
 interface LocationSelectProps {
   district: string;
   upazila: string;
@@ -9,12 +18,12 @@ interface LocationSelectProps {
   onUpazilaChange: (value: string) => void;
 }
 
-export const LocationSelect = ({
+export function LocationSelect({
   district,
   upazila,
   onDistrictChange,
   onUpazilaChange,
-}: LocationSelectProps) => {
+}: LocationSelectProps) {
   const districts = getDistricts();
 
   const selectedDistrict = districts.find(item => item.name === district);
@@ -23,59 +32,60 @@ export const LocationSelect = ({
     ? getUpazilasByDistrictId(selectedDistrict.id)
     : [];
 
-  const handleDistrictChange = (value: string) => {
-    onDistrictChange(value);
+  const handleDistrictChange = (value: string | null) => {
+    const nextDistrict = value ?? '';
 
-    // Reset upazila when district changes
+    onDistrictChange(nextDistrict);
     onUpazilaChange('');
   };
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* District Select */}
-      <div className="space-y-2">
-        <label htmlFor="district" className="text-sm font-medium">
-          District
-        </label>
+    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="min-w-0 space-y-2">
+        <Label htmlFor="district">District</Label>
 
-        <select
-          id="district"
-          value={district}
-          onChange={event => handleDistrictChange(event.target.value)}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-600"
-        >
-          <option value="">Select District</option>
+        <Select value={district || null} onValueChange={handleDistrictChange}>
+          <SelectTrigger
+            id="district"
+            className="h-12 w-full min-w-0 rounded-xl border-[#E5DED5]"
+          >
+            <SelectValue placeholder="Select district" />
+          </SelectTrigger>
 
-          {districts.map(item => (
-            <option key={item.id} value={item.name}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+          <SelectContent>
+            {districts.map(item => (
+              <SelectItem key={item.id} value={item.name}>
+                {item.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {/* Upazila Select */}
-      <div className="space-y-2">
-        <label htmlFor="upazila" className="text-sm font-medium">
-          Upazila
-        </label>
+      <div className="min-w-0 space-y-2">
+        <Label htmlFor="upazila">Upazila</Label>
 
-        <select
-          id="upazila"
-          value={upazila}
-          onChange={event => onUpazilaChange(event.target.value)}
-          disabled={!district}
-          className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-600 disabled:cursor-not-allowed disabled:bg-gray-100"
+        <Select
+          value={upazila || null}
+          onValueChange={value => onUpazilaChange(value ?? '')}
+          disabled={!selectedDistrict}
         >
-          <option value="">Select Upazila</option>
+          <SelectTrigger
+            id="upazila"
+            className="h-12 w-full min-w-0 rounded-xl border-[#E5DED5]"
+          >
+            <SelectValue placeholder="Select upazila" />
+          </SelectTrigger>
 
-          {upazilas.map(item => (
-            <option key={item.id} value={item.name}>
-              {item.name}
-            </option>
-          ))}
-        </select>
+          <SelectContent>
+            {upazilas.map(item => (
+              <SelectItem key={item.id} value={item.name}>
+                {item.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </div>
   );
-};
+}
