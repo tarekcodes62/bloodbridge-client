@@ -1,57 +1,116 @@
 'use client';
 
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { CheckCircle2, ArrowRight, HeartHandshake } from 'lucide-react';
-
+import { useEffect, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { apiRequest } from '@/lib/api/api-client';
+import { toast } from 'sonner';
+
+type VerificationResponse = {
+  success: boolean;
+  message: string;
+  data: {
+    funding: unknown;
+  };
+};
 
 export default function FundingSuccessPage() {
   const searchParams = useSearchParams();
   const sessionId = searchParams.get('session_id');
+  const router = useRouter();
+
+  const [status, setStatus] = useState<'loading' | 'success' | 'failed'>(
+    'loading',
+  );
+
+  useEffect(() => {
+    let active = true;
+
+    const verifyPayment = async () => {
+      if (!sessionId) {
+        setStatus('failed');
+        return;
+      }
+
+      try {
+        const result = await apiRequest<VerificationResponse>(
+          '/payments/verify-session',
+          {
+            method: 'POST',
+            body: JSON.stringify({ sessionId }),
+          },
+        );
+
+        if (!result.success) {
+          throw new Error(result.message);
+        }
+
+        if (active) {
+          setStatus('success');
+          toast.success('Your funding payment was verified!');
+        }
+      } catch (error) {
+        if (active) {
+          setStatus('failed');
+          toast.error(
+            error instanceof Error
+              ? error.message
+              : 'Payment verification failed.',
+          );
+        }
+      }
+    };
+
+    verifyPayment();
+
+    return () => {
+      active = false;
+    };
+  }, [sessionId]);
 
   return (
-    <main className="flex min-h-[75vh] items-center justify-center bg-[#F7F3ED] px-4 py-16">
-      <div className="w-full max-w-lg rounded-3xl border border-[#E5DED5] bg-white p-7 text-center shadow-sm sm:p-10">
-        <div className="mx-auto flex size-20 items-center justify-center rounded-full bg-[#E8F2E9]">
-          <CheckCircle2 className="size-11 text-green-700" />
-        </div>
-
-        <p className="mt-7 text-sm font-semibold uppercase tracking-[0.2em] text-[#A8324A]">
-          Payment submitted
-        </p>
-
-        <h1 className="mt-3 font-heading text-3xl text-[#253B3B] sm:text-4xl">
-          Thank you for your support!
-        </h1>
-
-        <p className="mt-4 text-sm leading-7 text-[#737773]">
-          Your payment has been submitted to Stripe. Your contribution will
-          appear in the funding records after our server verifies the payment.
-        </p>
-
-        {sessionId && (
-          <p className="mt-5 break-all rounded-xl bg-[#F7F3ED] p-3 text-left text-xs text-[#737773]">
-            Reference: {sessionId}
-          </p>
+    <main className="container-custom section-spacing flex min-h-[65vh] items-center justify-center">
+      <div className="w-full max-w-lg rounded-2xl border border-border bg-card p-8 text-center shadow-sm">
+        {status === 'loading' && (
+          <>
+            <Loader2 className="mx-auto mb-5 size-14 animate-spin text-primary" />
+            <h1 className="font-heading text-3xl">Verifying Your Payment</h1>
+            <p className="mt-3 text-muted-foreground">
+              Please wait while we verify your funding transaction.
+            </p>
+          </>
         )}
 
-        <div className="mt-8 flex flex-col gap-3">
-          <Button className="h-12 rounded-xl bg-[#641C32] text-white hover:bg-[#A8324A]">
-            <Link href="/funding">
-              <HeartHandshake className="mr-2 size-4" />
+        {status === 'success' && (
+          <>
+            <CheckCircle2 className="mx-auto mb-5 size-14 text-green-600" />
+            <h1 className="font-heading text-3xl">
+              Thank You for Your Support!
+            </h1>
+            <p className="mt-3 text-muted-foreground">
+              Your payment has been verified and your funding record has been
+              saved successfully.
+            </p>
+            <Button className="mt-6" onClick={() => router.push('/funding')}>
               View Funding Records
-              <ArrowRight className="ml-2 size-4" />
-            </Link>
-          </Button>
+            </Button>
+          </>
+        )}
 
-          <Button
-            variant="outline"
-            className="h-12 rounded-xl border-[#E5DED5] text-[#253B3B]"
-          >
-            <Link href="/">Back to Home</Link>
-          </Button>
-        </div>
+        {status === 'failed' && (
+          <>
+            <XCircle className="mx-auto mb-5 size-14 text-destructive" />
+            <h1 className="font-heading text-3xl">Verification Failed</h1>
+            <p className="mt-3 text-muted-foreground">
+              We could not verify your payment. Please check your funding
+              records before trying again.
+            </p>
+            <Button className="mt-6" onClick={() => router.push('/funding')}>
+              Back to Funding
+            </Button>
+          </>
+        )}
       </div>
     </main>
   );
