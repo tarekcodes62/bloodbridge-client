@@ -15,14 +15,10 @@ type SessionResponse = {
   };
 } | null;
 
-const getSession = async (request: NextRequest): Promise<SessionResponse> => {
+const getSession = async (cookie: string): Promise<SessionResponse> => {
   if (!AUTH_URL) {
     throw new Error('Better Auth URL is not configured.');
   }
-
-  const cookie = request.headers.get('cookie');
-
-  if (!cookie) return null;
 
   const sessionUrl = new URL('/api/auth/get-session', AUTH_URL);
 
@@ -72,24 +68,41 @@ export async function proxy(request: NextRequest) {
 
   const isAuthPage = pathname === '/login' || pathname === '/register';
 
-  const isDonationDetails = pathname.startsWith('/donation-requests/');
-
   const isPrivateRoute =
     pathname.startsWith('/dashboard') ||
     pathname.startsWith('/funding') ||
-    isDonationDetails;
+    pathname.startsWith('/donation-requests/');
 
   if (!isAuthPage && !isPrivateRoute) {
+    return NextResponse.next();
+  }
+
+  const cookie = request.headers.get('cookie');
+
+  // Separate Vercel domains may prevent the backend
+  // session cookie from reaching the frontend proxy.
+  // Let DashboardShell and protected APIs verify access.
+  if (!cookie) {
     return NextResponse.next();
   }
 
   let session: SessionResponse;
 
   try {
-    session = await getSession(request);
+    session = await getSession(cookie);
   } catch (error) {
     console.error('Session verification failed:', error);
 
+    // Do not block a valid login because of a proxy
+    // session verification/network failure.
+    return NextResponse.next();
+  }
+
+  const user = session?.user;
+
+  // Only redirect when a supplied cookie was checked
+  // and no valid session was returned.
+  if (!user) {
     if (isPrivateRoute) {
       return NextResponse.redirect(new URL('/login', request.url));
     }
@@ -97,19 +110,13 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const user = session?.user;
-
-  // Redirect unauthenticated users from private routes
-  if (isPrivateRoute && !user) {
-    return NextResponse.redirect(new URL('/login', request.url));
-  }
-
-  // Redirect logged-in users away from login/register
-  if (isAuthPage && user) {
+  // Redirect authenticated users away from auth pages.
+  if (isAuthPage) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
-  if (pathname.startsWith('/dashboard') && user) {
+  // Role-based dashboard access.
+  if (pathname.startsWith('/dashboard')) {
     const role = user.role;
 
     if (!role || !isRoleAllowed(pathname, role)) {
