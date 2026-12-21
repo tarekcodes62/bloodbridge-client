@@ -48,6 +48,10 @@ export default function RegisterPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (!image) {
+      toast.error('Please upload your profile picture.');
+      return;
+    }
 
     if (isSubmitting) return;
 
@@ -171,7 +175,6 @@ export default function RegisterPage() {
                   id="profile-image"
                   type="file"
                   accept="image/*"
-                  required
                   className="sr-only"
                   onChange={event => setImage(event.target.files?.[0] ?? null)}
                 />
