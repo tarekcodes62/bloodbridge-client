@@ -73,7 +73,7 @@ export default function CreateDonationRequestPage() {
     event.preventDefault();
 
     if (!currentUser) {
-      toast.error('Please login to create a donation request.');
+      toast.error('Please Login to create a donation request.');
       router.push('/login');
       return;
     }
