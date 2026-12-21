@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { authClient } from '@/lib/auth/auth-client';
 import { DashboardSidebar } from '@/components/dashboard/dashboard-sidebar';
@@ -17,13 +18,22 @@ interface DashboardShellProps {
 }
 
 export function DashboardShell({ children }: DashboardShellProps) {
-  const session = authClient.useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  const user = session.data?.user as DashboardUser | undefined;
+  const router = useRouter();
+
+  const { data: session, isPending } = authClient.useSession();
+
+  const user = session?.user as DashboardUser | undefined;
   const role = user?.role;
 
-  if (session.isPending) {
+  useEffect(() => {
+    if (!isPending && !session?.user) {
+      router.replace('/login');
+    }
+  }, [isPending, session, router]);
+
+  if (isPending || !session?.user) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F7F3ED]">
         <div className="h-8 w-8 animate-spin rounded-full border-4 border-[#E5DED5] border-t-[#641C32]" />
@@ -31,7 +41,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
     );
   }
 
-  if (!session.data || !role) {
+  if (!role || !['admin', 'donor', 'volunteer'].includes(role)) {
     return null;
   }
 
