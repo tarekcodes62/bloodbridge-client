@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Save } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { apiRequest } from '@/lib/api/api-client';
+import { authClient } from '@/lib/auth/auth-client';
 import { BLOOD_GROUPS } from '@/lib/constants';
 import { LocationSelect } from '@/components/shared/location-select';
 
@@ -18,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+
 import {
   Select,
   SelectContent,
@@ -25,6 +28,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+
+type UserRole = 'admin' | 'donor' | 'volunteer';
+
+type DashboardUser = {
+  role?: UserRole;
+};
 
 interface EditRequestForm {
   recipientName: string;
@@ -51,19 +60,43 @@ const initialForm: EditRequestForm = {
 };
 
 export default function EditDonationRequestPage() {
-  const params = useParams();
+  const params = useParams<{ id: string }>();
   const router = useRouter();
 
-  const requestId = params.id as string;
+  const session = authClient.useSession();
+
+  const user = session.data?.user as DashboardUser | undefined;
+  const userRole = user?.role;
+
+  const isAdmin = userRole === 'admin';
+
+  // Role-based redirect path
+  const dashboardPath = isAdmin
+    ? '/dashboard/all-blood-donation-request'
+    : '/dashboard/my-donation-requests';
+
+  const requestId = params.id;
 
   const [formData, setFormData] = useState<EditRequestForm>(initialForm);
+
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  // Load donation request
   useEffect(() => {
+    if (session.isPending) return;
+
     let isActive = true;
 
     const loadRequest = async () => {
+      // Only Admin and Donor can edit requests
+      if (userRole !== 'admin' && userRole !== 'donor') {
+        toast.error('You do not have permission to edit this request.');
+        router.replace('/dashboard');
+        setLoading(false);
+        return;
+      }
+
       try {
         const response = await apiRequest<ApiResponse<DonationRequest>>(
           `/donation-requests/${requestId}`,
@@ -73,9 +106,11 @@ export default function EditDonationRequestPage() {
 
         const request = response.data;
 
-        if (request.status !== 'pending') {
+        // Donor can edit only pending requests.
+        // Admin can edit requests of any status.
+        if (!isAdmin && request.status !== 'pending') {
           toast.error('Only pending donation requests can be edited.');
-          router.replace('/dashboard/my-donation-requests');
+          router.replace(dashboardPath);
           return;
         }
 
@@ -99,7 +134,7 @@ export default function EditDonationRequestPage() {
             : 'Failed to load donation request.',
         );
 
-        router.replace('/dashboard/my-donation-requests');
+        router.replace(dashboardPath);
       } finally {
         if (isActive) {
           setLoading(false);
@@ -112,8 +147,9 @@ export default function EditDonationRequestPage() {
     return () => {
       isActive = false;
     };
-  }, [requestId, router]);
+  }, [requestId, router, session.isPending, userRole, isAdmin, dashboardPath]);
 
+  // Handle form input changes
   const handleChange = (field: keyof EditRequestForm, value: string) => {
     setFormData(previous => ({
       ...previous,
@@ -121,8 +157,14 @@ export default function EditDonationRequestPage() {
     }));
   };
 
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  // Submit updated donation request
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (userRole !== 'admin' && userRole !== 'donor') {
+      toast.error('You do not have permission to edit this request.');
+      return;
+    }
 
     if (!formData.recipientDistrict || !formData.recipientUpazila) {
       toast.error('Please select recipient district and upazila.');
@@ -132,16 +174,19 @@ export default function EditDonationRequestPage() {
     try {
       setSaving(true);
 
-      await apiRequest<ApiResponse<DonationRequest>>(
-        `/donation-requests/${requestId}`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify(formData),
-        },
-      );
+      const endpoint = isAdmin
+        ? `/admin/donation-requests/${requestId}`
+        : `/donation-requests/${requestId}`;
+
+      await apiRequest<ApiResponse<DonationRequest>>(endpoint, {
+        method: 'PATCH',
+        body: JSON.stringify(formData),
+      });
 
       toast.success('Donation request updated successfully.');
-      router.push('/dashboard/my-donation-requests');
+
+      // Redirect according to user role
+      router.replace(dashboardPath);
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -153,7 +198,8 @@ export default function EditDonationRequestPage() {
     }
   };
 
-  if (loading) {
+  // Loading state
+  if (session.isPending || loading) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#641C32] border-t-transparent" />
@@ -161,16 +207,21 @@ export default function EditDonationRequestPage() {
     );
   }
 
+  if (userRole !== 'admin' && userRole !== 'donor') {
+    return null;
+  }
+
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
-            href="/dashboard/my-donation-requests"
+            href={dashboardPath}
             className="mb-3 inline-flex items-center gap-2 text-sm text-[#737773] transition hover:text-[#641C32]"
           >
             <ArrowLeft size={16} />
-            Back to My Requests
+            {isAdmin ? 'Back to All Requests' : 'Back to My Requests'}
           </Link>
 
           <h1 className="font-heading text-3xl text-[#253B3B]">
@@ -178,20 +229,25 @@ export default function EditDonationRequestPage() {
           </h1>
 
           <p className="mt-2 text-sm text-[#737773]">
-            Update the information of your pending donation request.
+            {isAdmin
+              ? 'Update donation request information.'
+              : 'Update the information of your pending donation request.'}
           </p>
         </div>
       </div>
 
+      {/* Edit Form */}
       <form
         onSubmit={handleSubmit}
         className="space-y-7 rounded-2xl border border-[#E5DED5] bg-white p-5 shadow-sm sm:p-8"
       >
+        {/* Recipient Information */}
         <div className="space-y-5">
           <div>
             <h2 className="font-heading text-xl text-[#253B3B]">
               Recipient Information
             </h2>
+
             <p className="mt-1 text-sm text-[#737773]">
               Update the recipient and hospital details.
             </p>
@@ -200,6 +256,7 @@ export default function EditDonationRequestPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="recipientName">Recipient Name</Label>
+
               <Input
                 id="recipientName"
                 value={formData.recipientName}
@@ -213,6 +270,7 @@ export default function EditDonationRequestPage() {
 
             <div className="space-y-2">
               <Label htmlFor="hospitalName">Hospital Name</Label>
+
               <Input
                 id="hospitalName"
                 value={formData.hospitalName}
@@ -227,6 +285,7 @@ export default function EditDonationRequestPage() {
 
           <div className="space-y-2">
             <Label>Recipient District & Upazila</Label>
+
             <LocationSelect
               district={formData.recipientDistrict}
               upazila={formData.recipientUpazila}
@@ -243,6 +302,7 @@ export default function EditDonationRequestPage() {
 
           <div className="space-y-2">
             <Label htmlFor="fullAddress">Full Address</Label>
+
             <Textarea
               id="fullAddress"
               value={formData.fullAddress}
@@ -258,11 +318,13 @@ export default function EditDonationRequestPage() {
 
         <div className="border-t border-[#E5DED5]" />
 
+        {/* Donation Information */}
         <div className="space-y-5">
           <div>
             <h2 className="font-heading text-xl text-[#253B3B]">
               Donation Information
             </h2>
+
             <p className="mt-1 text-sm text-[#737773]">
               Update the required blood group and donation schedule.
             </p>
@@ -271,6 +333,7 @@ export default function EditDonationRequestPage() {
           <div className="grid gap-5 sm:grid-cols-3">
             <div className="space-y-2">
               <Label>Blood Group</Label>
+
               <Select
                 value={formData.bloodGroup}
                 onValueChange={value => {
@@ -282,6 +345,7 @@ export default function EditDonationRequestPage() {
                 <SelectTrigger className="w-full">
                   <SelectValue placeholder="Select blood group" />
                 </SelectTrigger>
+
                 <SelectContent>
                   {BLOOD_GROUPS.map(group => (
                     <SelectItem key={group} value={group}>
@@ -294,6 +358,7 @@ export default function EditDonationRequestPage() {
 
             <div className="space-y-2">
               <Label htmlFor="donationDate">Donation Date</Label>
+
               <Input
                 id="donationDate"
                 type="date"
@@ -308,6 +373,7 @@ export default function EditDonationRequestPage() {
 
             <div className="space-y-2">
               <Label htmlFor="donationTime">Donation Time</Label>
+
               <Input
                 id="donationTime"
                 type="time"
@@ -322,6 +388,7 @@ export default function EditDonationRequestPage() {
 
           <div className="space-y-2">
             <Label htmlFor="requestMessage">Request Message</Label>
+
             <Textarea
               id="requestMessage"
               value={formData.requestMessage}
@@ -335,11 +402,12 @@ export default function EditDonationRequestPage() {
           </div>
         </div>
 
+        {/* Form Actions */}
         <div className="flex flex-col-reverse gap-3 border-t border-[#E5DED5] pt-6 sm:flex-row sm:justify-end">
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.back()}
+            onClick={() => router.push(dashboardPath)}
             disabled={saving}
           >
             Cancel
@@ -351,6 +419,7 @@ export default function EditDonationRequestPage() {
             className="bg-[#641C32] text-white hover:bg-[#A8324A]"
           >
             <Save size={16} className="mr-2" />
+
             {saving ? 'Saving Changes...' : 'Save Changes'}
           </Button>
         </div>

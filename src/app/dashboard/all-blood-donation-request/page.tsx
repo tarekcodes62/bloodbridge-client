@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Eye, Heart, Trash2, Droplet, Filter } from 'lucide-react';
+import { Eye, Heart, Trash2, Droplet, Filter, Pencil } from 'lucide-react';
 
 import { apiRequest } from '@/lib/api/api-client';
 import { authClient } from '@/lib/auth/auth-client';
@@ -216,9 +216,11 @@ export default function AllBloodDonationRequestsPage() {
         <h2 className="font-heading text-2xl text-[#253B3B]">
           Access restricted
         </h2>
+
         <p className="mt-2 text-sm text-[#737773]">
           You do not have permission to view this page.
         </p>
+
         <Button
           className="mt-5 bg-[#641C32] text-white hover:bg-[#A8324A]"
           onClick={() => router.replace('/dashboard')}
@@ -258,6 +260,7 @@ export default function AllBloodDonationRequestsPage() {
 
               <SelectContent>
                 <SelectItem value="all">All Requests</SelectItem>
+
                 {DONATION_REQUEST_STATUSES.map(status => (
                   <SelectItem key={status} value={status}>
                     {DONATION_STATUS_LABELS[status]}
@@ -273,6 +276,7 @@ export default function AllBloodDonationRequestsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-[#737773]">Total requests</p>
+
               <p className="mt-1 text-2xl font-semibold text-[#253B3B]">
                 {pagination?.totalRequests ?? requests.length}
               </p>
@@ -293,9 +297,11 @@ export default function AllBloodDonationRequestsPage() {
           ) : requests.length === 0 ? (
             <div className="py-16 text-center">
               <Droplet size={36} className="mx-auto mb-3 text-[#A8A29E]" />
+
               <h3 className="font-heading text-xl text-[#253B3B]">
                 No donation requests found
               </h3>
+
               <p className="mt-2 text-sm text-[#737773]">
                 No requests match the selected status.
               </p>
@@ -329,6 +335,7 @@ export default function AllBloodDonationRequestsPage() {
                           <p className="font-semibold text-[#253B3B]">
                             {request.recipientName}
                           </p>
+
                           <p className="mt-1 text-xs text-[#737773]">
                             {request.hospitalName}
                           </p>
@@ -354,6 +361,7 @@ export default function AllBloodDonationRequestsPage() {
                           <p className="font-medium text-[#253B3B]">
                             {request.requesterName}
                           </p>
+
                           <p className="max-w-40 truncate text-xs text-[#737773]">
                             {request.requesterEmail}
                           </p>
@@ -365,6 +373,7 @@ export default function AllBloodDonationRequestsPage() {
                               <p className="font-medium text-[#253B3B]">
                                 {request.donorName || 'Donor'}
                               </p>
+
                               <p className="max-w-40 truncate text-xs text-[#737773]">
                                 {request.donorEmail}
                               </p>
@@ -392,8 +401,10 @@ export default function AllBloodDonationRequestsPage() {
                           </span>
                         </td>
 
+                        {/* Actions */}
                         <td className="px-3 py-4">
                           <div className="flex flex-wrap justify-end gap-2">
+                            {/* View - Admin and Volunteer */}
                             <Button
                               size="sm"
                               variant="outline"
@@ -405,6 +416,25 @@ export default function AllBloodDonationRequestsPage() {
                               View
                             </Button>
 
+                            {/* Edit - Admin only */}
+                            {isAdmin && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={actionLoading === request._id}
+                                onClick={() =>
+                                  router.push(
+                                    `/dashboard/edit-donation-request/${request._id}`,
+                                  )
+                                }
+                                className="border-[#D9B99B] text-[#641C32] hover:bg-[#F7F3ED]"
+                              >
+                                <Pencil size={14} className="mr-1" />
+                                Edit
+                              </Button>
+                            )}
+
+                            {/* Done / Cancel - Admin and Volunteer */}
                             {request.status === 'inprogress' && (
                               <>
                                 <Button
@@ -432,6 +462,7 @@ export default function AllBloodDonationRequestsPage() {
                               </>
                             )}
 
+                            {/* Delete - Admin only */}
                             {isAdmin && (
                               <Button
                                 size="sm"
@@ -490,6 +521,7 @@ export default function AllBloodDonationRequestsPage() {
         open={deleteDialogOpen}
         onOpenChange={open => {
           setDeleteDialogOpen(open);
+
           if (!open && actionLoading === null) {
             setSelectedRequest(null);
           }
@@ -512,6 +544,7 @@ export default function AllBloodDonationRequestsPage() {
               <p className="font-semibold text-[#253B3B]">
                 {selectedRequest.recipientName}
               </p>
+
               <p className="mt-1 text-sm text-[#737773]">
                 {selectedRequest.bloodGroup} ·{' '}
                 {selectedRequest.recipientDistrict}
