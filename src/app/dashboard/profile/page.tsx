@@ -19,6 +19,7 @@ import {
 import { apiRequest } from '@/lib/api/api-client';
 import { uploadImage } from '@/lib/utils/upload-image';
 import { BLOOD_GROUPS } from '@/lib/constants';
+import { Reveal } from '@/components/shared/reveal';
 
 import type { ApiResponse } from '@/types/api';
 import type { UserProfile } from '@/types/user';
@@ -56,7 +57,6 @@ export default function ProfilePage() {
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  // Fetch profile
   useEffect(() => {
     let active = true;
 
@@ -89,7 +89,6 @@ export default function ProfilePage() {
     };
   }, []);
 
-  // Cleanup preview URL when it changes or component unmounts
   useEffect(() => {
     if (!previewUrl) return;
 
@@ -98,7 +97,6 @@ export default function ProfilePage() {
     };
   }, [previewUrl]);
 
-  // Handle text/select field changes
   const handleChange = (field: EditableProfileField, value: string) => {
     setProfile(previous => {
       if (!previous) return previous;
@@ -110,7 +108,6 @@ export default function ProfilePage() {
     });
   };
 
-  // Handle image selection
   const handleImageChange = (file: File | null) => {
     setSelectedImage(file);
 
@@ -122,7 +119,6 @@ export default function ProfilePage() {
     }
   };
 
-  // Cancel editing
   const handleCancel = () => {
     setProfile(originalProfile);
     setSelectedImage(null);
@@ -130,7 +126,6 @@ export default function ProfilePage() {
     setEditing(false);
   };
 
-  // Save profile
   const handleSave = async () => {
     if (!profile) return;
 
@@ -149,7 +144,6 @@ export default function ProfilePage() {
 
       let imageUrl = profile.image ?? null;
 
-      // Upload new image to ImageBB
       if (selectedImage) {
         imageUrl = await uploadImage(selectedImage);
       }
@@ -219,257 +213,39 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
-      {/* Page heading */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#A8324A]">
-            Account settings
-          </p>
+      <Reveal>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#A8324A]">
+              Account settings
+            </p>
 
-          <h1 className="mt-2 font-heading text-3xl text-[#253B3B] sm:text-4xl">
-            My Profile
-          </h1>
+            <h1 className="mt-2 font-heading text-3xl text-[#253B3B] sm:text-4xl">
+              My Profile
+            </h1>
 
-          <p className="mt-2 text-sm text-[#737773]">
-            Manage your personal information and donor details.
-          </p>
-        </div>
+            <p className="mt-2 text-sm text-[#737773]">
+              Manage your personal information and donor details.
+            </p>
+          </div>
 
-        {!editing ? (
-          <Button
-            onClick={() => setEditing(true)}
-            className="bg-[#641C32] text-white hover:bg-[#A8324A]"
-          >
-            <Edit className="mr-2 h-4 w-4" />
-            Edit Profile
-          </Button>
-        ) : (
-          <div className="flex gap-2">
+          {!editing ? (
             <Button
-              variant="outline"
-              onClick={handleCancel}
-              disabled={saving}
-              className="border-[#E5DED5]"
-            >
-              <X className="mr-2 h-4 w-4" />
-              Cancel
-            </Button>
-
-            <Button
-              onClick={handleSave}
-              disabled={saving}
+              onClick={() => setEditing(true)}
               className="bg-[#641C32] text-white hover:bg-[#A8324A]"
             >
-              {saving ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="mr-2 h-4 w-4" />
-              )}
-              {saving ? 'Saving...' : 'Save Changes'}
+              <Edit className="mr-2 h-4 w-4" />
+              Edit Profile
             </Button>
-          </div>
-        )}
-      </div>
-
-      {/* Profile card */}
-      <Card className="overflow-hidden border-[#E5DED5] bg-white shadow-sm">
-        <div className="h-2 bg-[#641C32]" />
-
-        <CardHeader className="border-b border-[#E5DED5] bg-[#F7F3ED]/60">
-          <CardTitle className="font-heading text-2xl text-[#253B3B]">
-            Personal Information
-          </CardTitle>
-
-          <CardDescription className="text-[#737773]">
-            Your personal details and blood donation information.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="space-y-8 p-5 sm:p-8">
-          {/* Avatar */}
-          <div className="flex flex-col items-center gap-4 sm:flex-row">
-            <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-[#F7F3ED] bg-[#F7F3ED]">
-              {displayedImage ? (
-                <Image
-                  src={displayedImage}
-                  alt={profile.name}
-                  fill
-                  unoptimized
-                  className="object-cover"
-                  sizes="112px"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center">
-                  <UserRound className="h-12 w-12 text-[#A8324A]" />
-                </div>
-              )}
-            </div>
-
-            <div className="space-y-2 text-center sm:text-left">
-              <h2 className="font-heading text-xl text-[#253B3B]">
-                {profile.name}
-              </h2>
-
-              <p className="text-sm text-[#737773]">{profile.email}</p>
-
-              {editing && (
-                <div>
-                  <Label
-                    htmlFor="profile-image"
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E5DED5] px-3 py-2 text-sm font-medium text-[#641C32] transition hover:bg-[#F7F3ED]"
-                  >
-                    <Camera className="h-4 w-4" />
-                    Change Photo
-                  </Label>
-
-                  <Input
-                    id="profile-image"
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={event => {
-                      const file = event.target.files?.[0] ?? null;
-
-                      if (file && !file.type.startsWith('image/')) {
-                        toast.error('Please select a valid image.');
-                        event.target.value = '';
-                        return;
-                      }
-
-                      handleImageChange(file);
-                    }}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Form fields */}
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {/* Name */}
-            <div className="space-y-2">
-              <Label htmlFor="name" className="text-[#253B3B]">
-                Full Name
-              </Label>
-
-              <div className="relative">
-                <UserRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
-
-                <Input
-                  id="name"
-                  value={profile.name}
-                  onChange={event => handleChange('name', event.target.value)}
-                  disabled={!editing}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-
-            {/* Email */}
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-[#253B3B]">
-                Email Address
-              </Label>
-
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
-
-                <Input
-                  id="email"
-                  type="email"
-                  value={profile.email}
-                  disabled
-                  className="bg-[#F7F3ED] pl-10"
-                />
-              </div>
-
-              <p className="text-xs text-[#737773]">
-                Email address cannot be changed.
-              </p>
-            </div>
-
-            {/* Blood group */}
-            <div className="space-y-2">
-              <Label className="text-[#253B3B]">Blood Group</Label>
-
-              <Select
-                value={profile.bloodGroup}
-                onValueChange={value => {
-                  if (value) {
-                    handleChange('bloodGroup', value);
-                  }
-                }}
-                disabled={!editing}
-              >
-                <SelectTrigger>
-                  <div className="flex items-center gap-2">
-                    <Droplet className="h-4 w-4 text-[#A8324A]" />
-                    <SelectValue placeholder="Select blood group" />
-                  </div>
-                </SelectTrigger>
-
-                <SelectContent>
-                  {BLOOD_GROUPS.map(group => (
-                    <SelectItem key={group} value={group}>
-                      {group}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* District */}
-            <div className="space-y-2">
-              <Label htmlFor="district" className="text-[#253B3B]">
-                District
-              </Label>
-
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
-
-                <Input
-                  id="district"
-                  value={profile.district}
-                  onChange={event =>
-                    handleChange('district', event.target.value)
-                  }
-                  disabled={!editing}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-
-            {/* Upazila */}
-            <div className="space-y-2">
-              <Label htmlFor="upazila" className="text-[#253B3B]">
-                Upazila
-              </Label>
-
-              <div className="relative">
-                <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
-
-                <Input
-                  id="upazila"
-                  value={profile.upazila}
-                  onChange={event =>
-                    handleChange('upazila', event.target.value)
-                  }
-                  disabled={!editing}
-                  className="pl-10"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Save actions */}
-          {editing && (
-            <div className="flex flex-col-reverse gap-3 border-t border-[#E5DED5] pt-6 sm:flex-row sm:justify-end">
+          ) : (
+            <div className="flex gap-2">
               <Button
                 variant="outline"
                 onClick={handleCancel}
                 disabled={saving}
                 className="border-[#E5DED5]"
               >
+                <X className="mr-2 h-4 w-4" />
                 Cancel
               </Button>
 
@@ -481,14 +257,226 @@ export default function ProfilePage() {
                 {saving ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
-                  <Check className="mr-2 h-4 w-4" />
+                  <Save className="mr-2 h-4 w-4" />
                 )}
-                {saving ? 'Saving...' : 'Save Profile'}
+                {saving ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.15}>
+        <Card className="overflow-hidden border-[#E5DED5] bg-white shadow-sm">
+          <div className="h-2 bg-[#641C32]" />
+
+          <CardHeader className="border-b border-[#E5DED5] bg-[#F7F3ED]/60">
+            <CardTitle className="font-heading text-2xl text-[#253B3B]">
+              Personal Information
+            </CardTitle>
+
+            <CardDescription className="text-[#737773]">
+              Your personal details and blood donation information.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-8 p-5 sm:p-8">
+            <div className="flex flex-col items-center gap-4 sm:flex-row">
+              <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-full border-4 border-[#F7F3ED] bg-[#F7F3ED]">
+                {displayedImage ? (
+                  <Image
+                    src={displayedImage}
+                    alt={profile.name}
+                    fill
+                    unoptimized
+                    className="object-cover"
+                    sizes="112px"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center">
+                    <UserRound className="h-12 w-12 text-[#A8324A]" />
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2 text-center sm:text-left">
+                <h2 className="font-heading text-xl text-[#253B3B]">
+                  {profile.name}
+                </h2>
+
+                <p className="text-sm text-[#737773]">{profile.email}</p>
+
+                {editing && (
+                  <div>
+                    <Label
+                      htmlFor="profile-image"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-[#E5DED5] px-3 py-2 text-sm font-medium text-[#641C32] transition hover:bg-[#F7F3ED]"
+                    >
+                      <Camera className="h-4 w-4" />
+                      Change Photo
+                    </Label>
+
+                    <Input
+                      id="profile-image"
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={event => {
+                        const file = event.target.files?.[0] ?? null;
+
+                        if (file && !file.type.startsWith('image/')) {
+                          toast.error('Please select a valid image.');
+                          event.target.value = '';
+                          return;
+                        }
+
+                        handleImageChange(file);
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="name" className="text-[#253B3B]">
+                  Full Name
+                </Label>
+
+                <div className="relative">
+                  <UserRound className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
+
+                  <Input
+                    id="name"
+                    value={profile.name}
+                    onChange={event => handleChange('name', event.target.value)}
+                    disabled={!editing}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="email" className="text-[#253B3B]">
+                  Email Address
+                </Label>
+
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
+
+                  <Input
+                    id="email"
+                    type="email"
+                    value={profile.email}
+                    disabled
+                    className="bg-[#F7F3ED] pl-10"
+                  />
+                </div>
+
+                <p className="text-xs text-[#737773]">
+                  Email address cannot be changed.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-[#253B3B]">Blood Group</Label>
+
+                <Select
+                  value={profile.bloodGroup}
+                  onValueChange={value => {
+                    if (value) {
+                      handleChange('bloodGroup', value);
+                    }
+                  }}
+                  disabled={!editing}
+                >
+                  <SelectTrigger>
+                    <div className="flex items-center gap-2">
+                      <Droplet className="h-4 w-4 text-[#A8324A]" />
+                      <SelectValue placeholder="Select blood group" />
+                    </div>
+                  </SelectTrigger>
+
+                  <SelectContent>
+                    {BLOOD_GROUPS.map(group => (
+                      <SelectItem key={group} value={group}>
+                        {group}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="district" className="text-[#253B3B]">
+                  District
+                </Label>
+
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
+
+                  <Input
+                    id="district"
+                    value={profile.district}
+                    onChange={event =>
+                      handleChange('district', event.target.value)
+                    }
+                    disabled={!editing}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="upazila" className="text-[#253B3B]">
+                  Upazila
+                </Label>
+
+                <div className="relative">
+                  <MapPin className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#737773]" />
+
+                  <Input
+                    id="upazila"
+                    value={profile.upazila}
+                    onChange={event =>
+                      handleChange('upazila', event.target.value)
+                    }
+                    disabled={!editing}
+                    className="pl-10"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {editing && (
+              <div className="flex flex-col-reverse gap-3 border-t border-[#E5DED5] pt-6 sm:flex-row sm:justify-end">
+                <Button
+                  variant="outline"
+                  onClick={handleCancel}
+                  disabled={saving}
+                  className="border-[#E5DED5]"
+                >
+                  Cancel
+                </Button>
+
+                <Button
+                  onClick={handleSave}
+                  disabled={saving}
+                  className="bg-[#641C32] text-white hover:bg-[#A8324A]"
+                >
+                  {saving ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <Check className="mr-2 h-4 w-4" />
+                  )}
+                  {saving ? 'Saving...' : 'Save Profile'}
+                </Button>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </Reveal>
     </div>
   );
 }

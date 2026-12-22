@@ -11,6 +11,7 @@ import { ApiResponse } from '@/types/api';
 import { DashboardWelcome } from './dashboard-welcome';
 import { StatisticsCard } from './statistics-card';
 import { DonationRequestStatistics } from './donation-request-statistics';
+import { Reveal } from '@/components/shared/reveal';
 
 interface AdminDashboardHomeProps {
   name: string;
@@ -21,6 +22,7 @@ export function AdminDashboardHome({ name, role }: AdminDashboardHomeProps) {
   const [statistics, setStatistics] = useState<DashboardStatistics | null>(
     null,
   );
+
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -61,24 +63,31 @@ export function AdminDashboardHome({ name, role }: AdminDashboardHomeProps) {
 
   return (
     <div className="space-y-8">
-      <DashboardWelcome
-        name={name}
-        description={
-          isAdmin
-            ? 'Manage BloodBridge activities, monitor donations, and help connect people in need with generous donors.'
-            : 'Stay informed about donation activities and help keep the BloodBridge community moving.'
-        }
-      />
+      {/* Welcome Section */}
+      <Reveal>
+        <DashboardWelcome
+          name={name}
+          description={
+            isAdmin
+              ? 'Manage BloodBridge activities, monitor donations, and help connect people in need with generous donors.'
+              : 'Stay informed about donation activities and help keep the BloodBridge community moving.'
+          }
+        />
+      </Reveal>
 
+      {/* Statistics Section */}
       <section>
-        <div className="mb-5">
-          <h2 className="font-heading text-2xl text-[#253B3B]">
-            {isAdmin ? 'Platform Overview' : 'Community Overview'}
-          </h2>
-          <p className="mt-1 text-sm text-[#737773]">
-            A quick overview of BloodBridge activities.
-          </p>
-        </div>
+        <Reveal>
+          <div className="mb-5">
+            <h2 className="font-heading text-2xl text-[#253B3B]">
+              {isAdmin ? 'Platform Overview' : 'Community Overview'}
+            </h2>
+
+            <p className="mt-1 text-sm text-[#737773]">
+              A quick overview of BloodBridge activities.
+            </p>
+          </div>
+        </Reveal>
 
         {loading ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -91,26 +100,32 @@ export function AdminDashboardHome({ name, role }: AdminDashboardHomeProps) {
           </div>
         ) : statistics ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <StatisticsCard
-              title="Total Users"
-              value={statistics.totalUsers.toLocaleString()}
-              description="Registered members in BloodBridge"
-              icon={<Users className="size-6" />}
-            />
+            <Reveal delay={0.05}>
+              <StatisticsCard
+                title="Total Users"
+                value={statistics.totalUsers.toLocaleString()}
+                description="Registered members in BloodBridge"
+                icon={<Users className="size-6" />}
+              />
+            </Reveal>
 
-            <StatisticsCard
-              title="Total Funding"
-              value={`৳${statistics.totalFunding.toLocaleString()}`}
-              description="Total successful contributions"
-              icon={<Wallet className="size-6" />}
-            />
+            <Reveal delay={0.15}>
+              <StatisticsCard
+                title="Total Funding"
+                value={`৳${statistics.totalFunding.toLocaleString()}`}
+                description="Total successful contributions"
+                icon={<Wallet className="size-6" />}
+              />
+            </Reveal>
 
-            <StatisticsCard
-              title="Donation Requests"
-              value={statistics.totalDonationRequests.toLocaleString()}
-              description="Total requests created on the platform"
-              icon={<Droplets className="size-6" />}
-            />
+            <Reveal delay={0.25}>
+              <StatisticsCard
+                title="Donation Requests"
+                value={statistics.totalDonationRequests.toLocaleString()}
+                description="Total requests created on the platform"
+                icon={<Droplets className="size-6" />}
+              />
+            </Reveal>
           </div>
         ) : (
           <div className="rounded-2xl border border-[#E5DED5] bg-white p-8 text-center">
@@ -120,7 +135,11 @@ export function AdminDashboardHome({ name, role }: AdminDashboardHomeProps) {
           </div>
         )}
       </section>
-      <DonationRequestStatistics />
+
+      {/* Donation Statistics Chart */}
+      <Reveal delay={0.15}>
+        <DonationRequestStatistics />
+      </Reveal>
     </div>
   );
 }
