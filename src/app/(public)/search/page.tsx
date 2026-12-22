@@ -5,6 +5,7 @@ import { Search, Droplet, Users, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import DonorCard from '@/components/search/donor-card';
+import { ExportDonorsPDF } from '@/components/search/export-donors-pdf';
 import { LocationSelect } from '@/components/shared/location-select';
 
 import { BLOOD_GROUPS } from '@/lib/constants';
@@ -203,7 +204,7 @@ export default function SearchDonorsPage() {
           </div>
         ) : donors.length > 0 ? (
           <>
-            <div className="mb-7 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
                 <p className="text-sm font-semibold uppercase tracking-wider text-[#A8324A]">
                   Search Results
@@ -219,13 +220,17 @@ export default function SearchDonorsPage() {
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 text-sm text-[#641C32]">
-                <Droplet className="size-4 fill-[#A8324A]" />
-                <span className="font-semibold">{bloodGroup}</span>
-                <span className="text-[#737773]">·</span>
-                <span>{district}</span>
-                <span className="text-[#737773]">·</span>
-                <span>{upazila}</span>
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-2 text-sm text-[#641C32]">
+                  <Droplet className="size-4 fill-[#A8324A]" />
+                  <span className="font-semibold">{bloodGroup}</span>
+                  <span className="text-[#737773]">·</span>
+                  <span>{district}</span>
+                  <span className="text-[#737773]">·</span>
+                  <span>{upazila}</span>
+                </div>
+
+                <ExportDonorsPDF donors={donors} />
               </div>
             </div>
 
