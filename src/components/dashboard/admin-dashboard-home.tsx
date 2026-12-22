@@ -10,6 +10,7 @@ import { ApiResponse } from '@/types/api';
 
 import { DashboardWelcome } from './dashboard-welcome';
 import { StatisticsCard } from './statistics-card';
+import { DonationRequestStatistics } from './donation-request-statistics';
 
 interface AdminDashboardHomeProps {
   name: string;
@@ -119,6 +120,7 @@ export function AdminDashboardHome({ name, role }: AdminDashboardHomeProps) {
           </div>
         )}
       </section>
+      <DonationRequestStatistics />
     </div>
   );
 }
