@@ -1,36 +1,149 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BloodBridge 🩸
 
-## Getting Started
+### Every Drop Connects a Life.
 
-First, run the development server:
+BloodBridge is a blood donation platform that connects blood donors with people
+who urgently need blood. It provides a user-friendly platform to search for
+donors, manage donation requests, and support blood donation activities.
+
+## 🌐 Live Website
+
+https://bloodbridge-connects.vercel.app/
+
+## 🎯 Project Purpose
+
+The main goal of BloodBridge is to make blood donation easier, faster, and more
+accessible. It helps people find suitable blood donors based on blood group and
+location while providing an organized platform for managing donation requests.
+
+## ✨ Key Features
+
+- User registration and login using Better Auth.
+- Role-based dashboards for Admin, Donor, and Volunteer.
+- Donor registration with profile image, blood group, district, and upazila.
+- Create, view, update, and manage blood donation requests.
+- Search donors by blood group, district, and upazila.
+- Donation status management: Pending, In Progress, Done, and Canceled.
+- Admin user management with role and account status controls.
+- Funding system with Stripe payment integration.
+- Dashboard statistics with interactive charts.
+- Export donor search results as PDF.
+- AI-powered chatbot for blood donation-related questions.
+- Responsive design for mobile, tablet, and desktop.
+- Smooth UI animations using Motion.
+
+## 🛠️ Technologies Used
+
+### Frontend
+
+- Next.js (App Router)
+- React
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- Lucide React
+- Sonner
+
+### Authentication & API
+
+- Better Auth
+- JWT
+- Fetch API
+
+### Additional Packages
+
+- Motion
+- Recharts
+- jsPDF
+- jspdf-autotable
+
+### External Services
+
+- ImageBB – Profile image hosting
+- Stripe – Payment integration
+- Gemini API – AI chatbot
+
+## ⚙️ Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/tarekcodes62/bloodbridge-client.git
+```
+
+### 2. Navigate to the project directory
+
+```bash
+cd bloodbridge-client
+```
+
+### 3. Install dependencies
+
+```bash
+npm install
+```
+
+### 4. Configure Environment Variables
+
+Create a `.env.local` file in the root directory and add:
+
+```env
+NEXT_PUBLIC_BETTER_AUTH_URL=your_backend_url
+NEXT_PUBLIC_API_URL=your_backend_api_url
+NEXT_PUBLIC_IMGBB_API_KEY=your_imgbb_api_key
+```
+
+Replace the placeholder values with your actual configuration.
+
+### 5. Run the Development Server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 in your browser.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## 📁 Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```text
+src/
+├── app/
+│   ├── dashboard/
+│   ├── donation-requests/
+│   ├── funding/
+│   ├── search/
+│   └── page.tsx
+│
+├── components/
+│   ├── home/
+│   ├── dashboard/
+│   ├── shared/
+│   └── ui/
+│
+├── lib/
+│   ├── api/
+│   ├── auth/
+│   └── utils/
+│
+├── types/
+└── styles/
+```
 
-## Learn More
+## 🔐 Security
 
-To learn more about Next.js, take a look at the following resources:
+- Better Auth handles user authentication.
+- JWT protects private API endpoints.
+- Role-based authorization controls dashboard access.
+- Environment variables protect application configuration.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 👨‍💻 Developer
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+**Tarek Rahman**
 
-## Deploy on Vercel
+- GitHub: https://github.com/tarekcodes62
+- Portfolio: https://tarek-rahman.vercel.app/
+- LinkedIn: https://linkedin.com/in/tarek-rahman1/
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**BloodBridge — Every Drop Connects a Life.** 🩸
