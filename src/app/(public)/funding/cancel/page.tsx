@@ -29,7 +29,7 @@ export default function FundingCancelPage() {
 
         <div className="mt-8 flex flex-col gap-3">
           <Button className="h-12 rounded-xl bg-[#641C32] text-white hover:bg-[#A8324A]">
-            <Link href="/funding">
+            <Link href="/funding" className="flex items-center">
               <HeartHandshake className="mr-2 size-4" />
               Try Again
             </Link>
@@ -39,7 +39,7 @@ export default function FundingCancelPage() {
             variant="outline"
             className="h-12 rounded-xl border-[#E5DED5] text-[#253B3B]"
           >
-            <Link href="/">
+            <Link href="/" className="flex items-center">
               <ArrowLeft className="mr-2 size-4" />
               Back to Home
             </Link>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
@@ -12,7 +12,6 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { apiRequest } from '@/lib/api/api-client';
 import { toast } from 'sonner';
 
@@ -32,25 +31,37 @@ export default function FundingSuccessPage() {
 
   const [status, setStatus] = useState<PaymentStatus>('loading');
 
+  const verificationRef = useRef<{
+    sessionId: string;
+    promise: Promise<VerificationResponse>;
+  } | null>(null);
+
   useEffect(() => {
     let active = true;
 
     const verifyPayment = async () => {
       try {
-        // Defer validation and state updates until after the effect starts.
-        await Promise.resolve();
-
         if (!sessionId) {
           throw new Error('Payment session information is missing.');
         }
 
-        const result = await apiRequest<VerificationResponse>(
-          '/payments/verify-session',
-          {
-            method: 'POST',
-            body: JSON.stringify({ sessionId }),
-          },
-        );
+        // Reuse the same verification request for this session.
+        if (verificationRef.current?.sessionId !== sessionId) {
+          const promise = apiRequest<VerificationResponse>(
+            '/payments/verify-session',
+            {
+              method: 'POST',
+              body: JSON.stringify({ sessionId }),
+            },
+          );
+
+          verificationRef.current = {
+            sessionId,
+            promise,
+          };
+        }
+
+        const result = await verificationRef.current.promise;
 
         if (!result.success) {
           throw new Error(result.message);
@@ -81,7 +92,6 @@ export default function FundingSuccessPage() {
 
   return (
     <main className="relative flex min-h-[75vh] items-center justify-center overflow-hidden bg-[#F7F3ED] px-4 py-16 sm:px-6">
-      {/* Decorative background */}
       <div className="pointer-events-none absolute -left-28 top-10 size-72 rounded-full border border-[#D9B99B]/30" />
       <div className="pointer-events-none absolute -right-24 bottom-0 size-80 rounded-full border border-[#D9B99B]/30" />
 
@@ -165,15 +175,13 @@ export default function FundingSuccessPage() {
                   </div>
                 </div>
 
-                <Button className="mt-9 h-12 w-full rounded-full bg-[#641C32] text-white hover:bg-[#A8324A] sm:w-auto sm:min-w-56">
-                  <Link
-                    href="/funding"
-                    className="flex items-center justify-center"
-                  >
-                    View Funding Records
-                    <ArrowRight className="ml-2 size-4" />
-                  </Link>
-                </Button>
+                <Link
+                  href="/funding"
+                  className="mt-9 inline-flex h-12 w-full items-center justify-center rounded-full bg-[#641C32] px-6 text-sm font-medium text-white transition hover:bg-[#A8324A] sm:w-auto sm:min-w-56"
+                >
+                  View Funding Records
+                  <ArrowRight className="ml-2 size-4" />
+                </Link>
 
                 <p className="mt-6 text-xs text-[#737773]">
                   Every Drop Connects a Life.
@@ -200,15 +208,13 @@ export default function FundingSuccessPage() {
                   funding records before attempting another payment.
                 </p>
 
-                <Button className="mt-8 h-12 rounded-full bg-[#641C32] px-4 text-white hover:bg-[#A8324A]">
-                  <Link
-                    href="/funding"
-                    className="flex items-center justify-center"
-                  >
-                    Return to Funding
-                    <ArrowRight className="ml-2 size-4" />
-                  </Link>
-                </Button>
+                <Link
+                  href="/funding"
+                  className="mt-8 inline-flex h-12 items-center justify-center rounded-full bg-[#641C32] px-6 text-sm font-medium text-white transition hover:bg-[#A8324A]"
+                >
+                  Return to Funding
+                  <ArrowRight className="ml-2 size-4" />
+                </Link>
               </div>
             )}
           </div>

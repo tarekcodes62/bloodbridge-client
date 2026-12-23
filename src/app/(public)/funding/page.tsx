@@ -224,7 +224,7 @@ export default function FundingPage() {
                 <Input
                   id="funding-amount"
                   type="number"
-                  min="1"
+                  min="65"
                   max="1000000"
                   step="1"
                   placeholder="Enter amount"
@@ -236,7 +236,7 @@ export default function FundingPage() {
               </div>
 
               <p className="text-xs text-[#737773]">
-                Minimum ৳1 · Maximum ৳1,000,000
+                Minimum ৳65 · Maximum ৳1,000,000
               </p>
             </div>
 

@@ -146,9 +146,15 @@ export default function DonationRequestsPage() {
               </div>
 
               {!isLoading && pagination && (
-                <p className="text-sm text-[#737773]">
-                  {pagination.totalRequests} pending requests
-                </p>
+                <div className="inline-flex items-center gap-2 rounded-full border border-[#E5DED5] bg-white px-4 py-2 shadow-sm">
+                  <span className="size-2 rounded-full bg-[#A8324A]" />
+                  <p className="text-sm font-medium text-[#253B3B]">
+                    <span className="font-bold text-[#641C32]">
+                      {pagination.totalRequests}
+                    </span>{' '}
+                    pending requests
+                  </p>
+                </div>
               )}
             </div>
           </Reveal>
