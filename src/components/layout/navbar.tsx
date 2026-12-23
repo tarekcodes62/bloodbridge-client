@@ -10,7 +10,6 @@ import {
   ChevronDown,
   LayoutDashboard,
   LogOut,
-  Search,
 } from 'lucide-react';
 
 import { authClient } from '@/lib/auth/auth-client';
@@ -65,6 +64,12 @@ export const Navbar = () => {
           {/* Logo */}
           <Link
             href="/"
+            onClick={() => {
+              window.scrollTo({
+                top: 0,
+                behavior: 'smooth',
+              });
+            }}
             className="group flex shrink-0 items-center gap-2.5"
             aria-label="BloodBridge Home"
           >
