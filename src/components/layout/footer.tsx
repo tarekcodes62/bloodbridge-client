@@ -2,20 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import {
-  ArrowUpRight,
-  Droplet,
-  Mail,
-  Phone,
-  MessageCircle,
-} from 'lucide-react';
+import { Droplet, Mail, Phone, MessageCircle } from 'lucide-react';
 
 const footerLinks = [
   { label: 'Home', href: '/' },
   { label: 'Donation Requests', href: '/donation-requests' },
   { label: 'Find Donors', href: '/search' },
   { label: 'Funding', href: '/funding' },
-  { label: 'Become a Donor', href: '/register' },
 ];
 
 const supportEmail = 'bloodbridge.support@gmail.com';
@@ -66,14 +59,6 @@ export function Footer() {
               Connecting blood donors with people in need. Together, we can make
               every drop count.
             </p>
-
-            <Link
-              href="/register"
-              className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#A8324A] px-6 py-3 text-sm font-semibold transition hover:bg-[#8E293F]"
-            >
-              Join as a donor
-              <ArrowUpRight className="size-4" />
-            </Link>
           </div>
 
           {/* Explore */}
