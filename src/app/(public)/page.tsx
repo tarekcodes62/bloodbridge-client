@@ -5,6 +5,7 @@ import { HowItWorksSection } from '@/components/home/how-it-works-section';
 import { CTASection } from '@/components/home/cta-section';
 import { ContactSection } from '@/components/home/contact-section';
 import { OurImpactSection } from '@/components/home/our-impact-section';
+import { BloodAwarenessSection } from '@/components/home/blood-awareness-section';
 
 export default function HomePage() {
   return (
@@ -14,6 +15,7 @@ export default function HomePage() {
       <BloodGroupsSection />
       <MissionSection />
       <HowItWorksSection />
+      <BloodAwarenessSection />
       <CTASection />
       <ContactSection />
     </>
