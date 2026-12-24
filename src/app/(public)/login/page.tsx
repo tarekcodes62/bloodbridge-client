@@ -48,7 +48,7 @@ export default function LoginPage() {
 
       toast.success('Login successful! Welcome to BloodBridge.');
 
-      router.push('/dashboard');
+      router.replace('/dashboard');
       router.refresh();
     } catch (error) {
       const message =

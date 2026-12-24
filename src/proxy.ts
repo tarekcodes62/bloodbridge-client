@@ -119,16 +119,17 @@ export async function proxy(request: NextRequest) {
         : NextResponse.next();
     }
 
+    // Blocked users cannot access protected or auth routes.
     if (user.status !== 'active') {
-      return NextResponse.redirect(
-        new URL('/login?error=account-blocked', request.url),
-      );
+      return NextResponse.redirect(new URL('/account-blocked', request.url));
     }
 
+    // Active authenticated users visiting login/register.
     if (isAuthRoute) {
       return NextResponse.redirect(new URL(getDashboardPath(), request.url));
     }
 
+    // Role-based route protection.
     if (requiredRoles && !requiredRoles.includes(user.role)) {
       return NextResponse.redirect(new URL('/dashboard', request.url));
     }
