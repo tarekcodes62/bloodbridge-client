@@ -15,7 +15,9 @@ import {
   Droplet,
   MapPin,
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 
+import { authClient } from '@/lib/auth/auth-client';
 import { apiRequest } from '@/lib/api/api-client';
 import { uploadImage } from '@/lib/utils/upload-image';
 import { BLOOD_GROUPS } from '@/lib/constants';
@@ -56,6 +58,11 @@ export default function ProfilePage() {
 
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  const router = useRouter();
+
+  // Get Better Auth session refetch function
+  const { refetch: refetchSession } = authClient.useSession();
 
   useEffect(() => {
     let active = true;
@@ -144,6 +151,7 @@ export default function ProfilePage() {
 
       let imageUrl = profile.image ?? null;
 
+      // Upload image to ImageBB only when a new image is selected
       if (selectedImage) {
         imageUrl = await uploadImage(selectedImage);
       }
@@ -164,12 +172,18 @@ export default function ProfilePage() {
         },
       );
 
+      // Update local profile state
       setProfile(response.data);
       setOriginalProfile(response.data);
 
       setSelectedImage(null);
       setPreviewUrl(null);
       setEditing(false);
+
+      // Refresh Better Auth session so Navbar gets the latest user image
+      await refetchSession();
+
+      router.refresh();
 
       toast.success('Profile updated successfully.');
     } catch (error) {
@@ -193,12 +207,15 @@ export default function ProfilePage() {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
         <UserRound className="h-12 w-12 text-[#A8324A]" />
+
         <h2 className="font-heading text-2xl text-[#253B3B]">
           Profile not available
         </h2>
+
         <p className="text-sm text-[#737773]">
           We could not load your profile information.
         </p>
+
         <Button
           onClick={() => window.location.reload()}
           className="bg-[#641C32] hover:bg-[#A8324A]"
@@ -259,6 +276,7 @@ export default function ProfilePage() {
                 ) : (
                   <Save className="mr-2 h-4 w-4" />
                 )}
+
                 {saving ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
@@ -470,6 +488,7 @@ export default function ProfilePage() {
                   ) : (
                     <Check className="mr-2 h-4 w-4" />
                   )}
+
                   {saving ? 'Saving...' : 'Save Profile'}
                 </Button>
               </div>
