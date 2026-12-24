@@ -1,9 +1,7 @@
-'use client';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Droplet, ShieldCheck, Clock3 } from 'lucide-react';
 import { Reveal } from '@/components/shared/reveal';
-import { authClient } from '@/lib/auth/auth-client';
 
 const awarenessItems = [
   {
@@ -27,9 +25,6 @@ const awarenessItems = [
 ];
 
 export function BloodAwarenessSection() {
-  const { data: session } = authClient.useSession();
-
-  const becomeDonorHref = session ? '/dashboard' : '/register';
   return (
     <section className="overflow-hidden bg-white py-20 sm:py-24">
       <div className="container-custom">
@@ -91,7 +86,7 @@ export function BloodAwarenessSection() {
               </div>
 
               <Link
-                href={becomeDonorHref}
+                href="/register"
                 className="mt-9 inline-flex items-center gap-2 rounded-lg bg-[#641C32] px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-[#A8324A]"
               >
                 Become a Donor

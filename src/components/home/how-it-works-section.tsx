@@ -54,7 +54,7 @@ export function HowItWorksSection() {
 
             return (
               <Reveal key={step.number} delay={index * 0.15}>
-                <article className="group h-full border-t border-[#D9B99B] bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-9">
+                <article className="group h-full border-t border-[#D9B99B] bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl md:p-9 rounded-2xl">
                   <div className="flex items-center justify-between">
                     <span className="font-heading text-3xl text-[#D9B99B]">
                       {step.number}

@@ -1,4 +1,3 @@
-'use client';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -7,12 +6,8 @@ import {
   HeartHandshake,
 } from 'lucide-react';
 import { Reveal } from '@/components/shared/reveal';
-import { authClient } from '@/lib/auth/auth-client';
 
 export function HeroSection() {
-  const { data: session } = authClient.useSession();
-
-  const becomeDonorHref = session ? '/dashboard' : '/register';
   return (
     <Reveal>
       <section className="relative overflow-hidden bg-[#F7F3ED]">
@@ -39,7 +34,7 @@ export function HeroSection() {
 
             <div className="mt-9 flex flex-wrap gap-4">
               <Link
-                href={becomeDonorHref}
+                href="/register"
                 className="inline-flex items-center gap-3 rounded-full bg-[#641C32] px-7 py-4 text-sm font-semibold text-white transition hover:bg-[#A8324A]"
               >
                 Become a donor
