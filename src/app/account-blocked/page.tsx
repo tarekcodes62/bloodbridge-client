@@ -72,13 +72,6 @@ export default function AccountBlockedPage() {
               <ArrowLeft size={17} />
               Back to Home
             </Link>
-
-            <Link
-              href="/contact"
-              className="flex h-12 items-center justify-center rounded-xl border border-[#E5DED5] px-5 text-sm font-semibold text-[#253B3B] transition-colors hover:bg-[#F7F3ED]"
-            >
-              Contact Us
-            </Link>
           </div>
         </div>
 
