@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Droplet, ImagePlus, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Droplet, ImagePlus, Eye, EyeOff, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { authClient } from '@/lib/auth/auth-client';
@@ -44,23 +44,12 @@ export default function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!image) {
-      toast.error('Please upload your profile picture.');
-      return;
-    }
-
     if (isSubmitting) return;
-
-    if (!image) {
-      toast.error('Please select a profile image.');
-      return;
-    }
 
     if (!bloodGroup || !district || !upazila) {
       toast.error('Please complete your blood group and location.');
@@ -75,18 +64,17 @@ export default function RegisterPage() {
     setIsSubmitting(true);
 
     try {
-      // Upload profile image
-      const imageUrl = await uploadImage(image);
+      // Upload image only if the user selected one.
+      const imageUrl = image ? await uploadImage(image) : undefined;
 
-      // Register user with Better Auth
       const signUpPayload = {
         name: name.trim(),
         email: email.trim(),
         password,
-        image: imageUrl,
         bloodGroup,
         district,
         upazila,
+        ...(imageUrl ? { image: imageUrl } : {}),
       } as Parameters<typeof authClient.signUp.email>[0];
 
       const { error } = await authClient.signUp.email(signUpPayload);
@@ -151,86 +139,102 @@ export default function RegisterPage() {
               </CardDescription>
             </CardHeader>
 
-            <CardContent className="px-5 pb-7 sm:px-9 sm:pb-8">
+            <CardContent className="px-5 pb-8 sm:px-9">
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Profile Image */}
+                {/* Full Name */}
                 <div className="space-y-2">
-                  <Label htmlFor="profile-image">Profile image</Label>
+                  <Label htmlFor="name">Full name</Label>
+                  <Input
+                    id="name"
+                    placeholder="Enter your full name"
+                    value={name}
+                    onChange={event => setName(event.target.value)}
+                    required
+                    disabled={isSubmitting}
+                    className="h-12"
+                  />
+                </div>
 
-                  <label
-                    htmlFor="profile-image"
-                    className="flex min-w-0 cursor-pointer items-center gap-4 rounded-xl border border-dashed border-[#D9B99B] bg-[#F7F3ED]/60 p-4 transition hover:border-[#A8324A]"
-                  >
-                    <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#641C32]/10 text-[#641C32]">
-                      <ImagePlus className="size-5" />
-                    </span>
+                {/* Email */}
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email address</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={event => setEmail(event.target.value)}
+                    required
+                    disabled={isSubmitting}
+                    className="h-12"
+                  />
+                </div>
 
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-[#253B3B]">
-                        {image ? image.name : 'Choose a profile image'}
+                {/* Optional Profile Image */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="profile-image">Profile image</Label>
+                    <span className="text-xs text-[#737773]">Optional</span>
+                  </div>
+
+                  <div className="flex items-center gap-4 rounded-xl border border-dashed border-[#D9B99B] bg-[#F7F3ED]/60 p-4">
+                    <label
+                      htmlFor="profile-image"
+                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-3"
+                    >
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#641C32]/10 text-[#641C32]">
+                        <ImagePlus className="size-5" />
                       </span>
 
-                      <span className="mt-1 block text-xs text-[#737773]">
-                        Select an image from your device.
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-[#253B3B]">
+                          {image ? image.name : 'Choose a profile image'}
+                        </span>
+
+                        <span className="mt-1 block text-xs text-[#737773]">
+                          {image
+                            ? 'Click to change your image.'
+                            : 'Upload now or add one later from your profile.'}
+                        </span>
                       </span>
-                    </span>
-                  </label>
+                    </label>
+
+                    {image && (
+                      <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={() => setImage(null)}
+                        disabled={isSubmitting}
+                        aria-label="Remove selected image"
+                      >
+                        <X className="size-4" />
+                      </Button>
+                    )}
+                  </div>
 
                   <Input
                     id="profile-image"
                     type="file"
                     accept="image/*"
                     className="sr-only"
+                    disabled={isSubmitting}
                     onChange={event =>
                       setImage(event.target.files?.[0] ?? null)
                     }
                   />
                 </div>
 
-                {/* Name and Email */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div className="min-w-0 space-y-2">
-                    <Label htmlFor="register-name">Full name</Label>
-
-                    <Input
-                      id="register-name"
-                      placeholder="Your full name"
-                      autoComplete="name"
-                      required
-                      value={name}
-                      onChange={event => setName(event.target.value)}
-                      className="h-12 w-full rounded-xl border-[#E5DED5]"
-                    />
-                  </div>
-
-                  <div className="min-w-0 space-y-2">
-                    <Label htmlFor="register-email">Email address</Label>
-
-                    <Input
-                      id="register-email"
-                      type="email"
-                      placeholder="you@example.com"
-                      autoComplete="email"
-                      required
-                      value={email}
-                      onChange={event => setEmail(event.target.value)}
-                      className="h-12 w-full rounded-xl border-[#E5DED5]"
-                    />
-                  </div>
-                </div>
-
                 {/* Blood Group */}
-                <div className="min-w-0 space-y-2">
-                  <Label htmlFor="blood-group">Blood group</Label>
+                <div className="space-y-2">
+                  <Label>Blood group</Label>
 
                   <Select
-                    value={bloodGroup || null}
+                    value={bloodGroup}
                     onValueChange={value => setBloodGroup(value ?? '')}
+                    disabled={isSubmitting}
                   >
-                    <SelectTrigger
-                      id="blood-group"
-                      className="h-12 w-full rounded-xl border-[#E5DED5]"
-                    >
+                    <SelectTrigger className="h-12 w-full">
                       <SelectValue placeholder="Select your blood group" />
                     </SelectTrigger>
 
@@ -245,124 +249,109 @@ export default function RegisterPage() {
                 </div>
 
                 {/* District and Upazila */}
+                <LocationSelect
+                  district={district}
+                  upazila={upazila}
+                  onDistrictChange={setDistrict}
+                  onUpazilaChange={setUpazila}
+                />
+
+                {/* Password */}
                 <div className="space-y-2">
-                  <Label>Location</Label>
+                  <Label htmlFor="password">Password</Label>
 
-                  <LocationSelect
-                    district={district}
-                    upazila={upazila}
-                    onDistrictChange={setDistrict}
-                    onUpazilaChange={setUpazila}
-                  />
-                </div>
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Enter your password"
+                      value={password}
+                      onChange={event => setPassword(event.target.value)}
+                      required
+                      disabled={isSubmitting}
+                      className="h-12 pr-12"
+                    />
 
-                {/* Password Fields */}
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                  <div className="min-w-0 space-y-2">
-                    <Label htmlFor="register-password">Password</Label>
-
-                    <div className="relative">
-                      <Input
-                        id="register-password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        placeholder="Create a password"
-                        required
-                        value={password}
-                        onChange={event => setPassword(event.target.value)}
-                        className="h-12 w-full rounded-xl border-[#E5DED5] pr-12"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(previous => !previous)}
-                        aria-label={
-                          showPassword ? 'Hide password' : 'Show password'
-                        }
-                        aria-pressed={showPassword}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737773] transition hover:text-[#641C32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8324A] focus-visible:ring-offset-2"
-                      >
-                        {showPassword ? (
-                          <EyeOff className="size-5" />
-                        ) : (
-                          <Eye className="size-5" />
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="min-w-0 space-y-2">
-                    <Label htmlFor="confirm-password">Confirm password</Label>
-
-                    <div className="relative">
-                      <Input
-                        id="confirm-password"
-                        type={showConfirmPassword ? 'text' : 'password'}
-                        autoComplete="new-password"
-                        placeholder="Confirm your password"
-                        required
-                        value={confirmPassword}
-                        onChange={event =>
-                          setConfirmPassword(event.target.value)
-                        }
-                        className="h-12 w-full rounded-xl border-[#E5DED5] pr-12"
-                      />
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setShowConfirmPassword(previous => !previous)
-                        }
-                        aria-label={
-                          showConfirmPassword
-                            ? 'Hide confirm password'
-                            : 'Show confirm password'
-                        }
-                        aria-pressed={showConfirmPassword}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737773] transition hover:text-[#641C32] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A8324A] focus-visible:ring-offset-2"
-                      >
-                        {showConfirmPassword ? (
-                          <EyeOff className="size-5" />
-                        ) : (
-                          <Eye className="size-5" />
-                        )}
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737773]"
+                      aria-label={
+                        showPassword ? 'Hide password' : 'Show password'
+                      }
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-5" />
+                      ) : (
+                        <Eye className="size-5" />
+                      )}
+                    </button>
                   </div>
                 </div>
 
-                {/* Submit Button */}
+                {/* Confirm Password */}
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm password</Label>
+
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      placeholder="Confirm your password"
+                      value={confirmPassword}
+                      onChange={event => setConfirmPassword(event.target.value)}
+                      required
+                      disabled={isSubmitting}
+                      className="h-12 pr-12"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setShowConfirmPassword(!showConfirmPassword)
+                      }
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#737773]"
+                      aria-label={
+                        showConfirmPassword ? 'Hide password' : 'Show password'
+                      }
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="size-5" />
+                      ) : (
+                        <Eye className="size-5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Submit */}
                 <Button
                   type="submit"
                   disabled={isSubmitting}
-                  className="h-12 w-full rounded-full bg-[#641C32] text-white transition hover:bg-[#A8324A] disabled:opacity-60"
+                  className="h-12 w-full bg-[#641C32] text-white hover:bg-[#A8324A]"
                 >
-                  {isSubmitting ? 'Creating account...' : 'Create account'}
-
-                  {!isSubmitting && <ArrowRight className="ml-2 size-4" />}
+                  {isSubmitting ? (
+                    'Creating account...'
+                  ) : (
+                    <>
+                      Create account
+                      <ArrowRight className="ml-2 size-4" />
+                    </>
+                  )}
                 </Button>
-              </form>
 
-              {/* Login Link */}
-              <div className="mt-7 border-t border-[#E5DED5] pt-6 text-center">
-                <p className="text-sm text-[#737773]">
+                <p className="text-center text-sm text-[#737773]">
                   Already have an account?{' '}
                   <Link
                     href="/login"
-                    className="font-semibold text-[#641C32] transition hover:text-[#A8324A]"
+                    className="font-semibold text-[#641C32] hover:text-[#A8324A]"
                   >
                     Sign in
                   </Link>
                 </p>
-              </div>
+              </form>
             </CardContent>
           </Card>
-        </Reveal>
-
-        <Reveal delay={0.25}>
-          <p className="mt-6 text-center text-xs text-[#737773]">
-            Every Drop Connects a Life.
-          </p>
         </Reveal>
       </div>
     </section>
