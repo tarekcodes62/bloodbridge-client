@@ -50,12 +50,18 @@ export default function AllUsersPage() {
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // Role dialog states
   const [selectedRoleUser, setSelectedRoleUser] = useState<AdminUser | null>(
     null,
   );
-
   const [newRole, setNewRole] = useState<UserRole | null>(null);
   const [roleDialogOpen, setRoleDialogOpen] = useState(false);
+
+  // Status dialog states
+  const [selectedStatusUser, setSelectedStatusUser] =
+    useState<AdminUser | null>(null);
+  const [newStatus, setNewStatus] = useState<UserStatus | null>(null);
+  const [statusDialogOpen, setStatusDialogOpen] = useState(false);
 
   const limit = 10;
 
@@ -111,30 +117,37 @@ export default function AllUsersPage() {
     setLoading(true);
   };
 
-  // Block or unblock user
-  const handleStatusChange = async (user: AdminUser, status: UserStatus) => {
-    const action = status === 'blocked' ? 'block' : 'unblock';
+  // Open block/unblock confirmation dialog
+  const openStatusDialog = (user: AdminUser, status: UserStatus) => {
+    setSelectedStatusUser(user);
+    setNewStatus(status);
+    setStatusDialogOpen(true);
+  };
 
-    if (!window.confirm(`Are you sure you want to ${action} ${user.name}?`)) {
-      return;
-    }
+  // Confirm block/unblock action
+  const handleStatusChange = async () => {
+    if (!selectedStatusUser || !newStatus) return;
 
     try {
-      setActionLoading(user._id);
+      setActionLoading(selectedStatusUser._id);
 
       await apiRequest<ApiResponse<AdminUser>>(
-        `/admin/users/${user._id}/status`,
+        `/admin/users/${selectedStatusUser._id}/status`,
         {
           method: 'PATCH',
-          body: JSON.stringify({ status }),
+          body: JSON.stringify({ status: newStatus }),
         },
       );
 
       toast.success(
-        status === 'blocked'
+        newStatus === 'blocked'
           ? 'User blocked successfully.'
           : 'User unblocked successfully.',
       );
+
+      setStatusDialogOpen(false);
+      setSelectedStatusUser(null);
+      setNewStatus(null);
 
       setRefreshKey(previous => previous + 1);
     } catch (error) {
@@ -243,6 +256,7 @@ export default function AllUsersPage() {
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <p className="text-sm text-[#737773]">Total users</p>
+
                 <p className="mt-1 text-2xl font-semibold text-[#253B3B]">
                   {pagination?.totalUsers ?? users.length}
                 </p>
@@ -364,7 +378,7 @@ export default function AllUsersPage() {
                                       variant="outline"
                                       disabled={actionLoading === user._id}
                                       onClick={() =>
-                                        handleStatusChange(user, 'blocked')
+                                        openStatusDialog(user, 'blocked')
                                       }
                                       className="border-red-200 text-red-600 hover:bg-red-50"
                                     >
@@ -377,7 +391,7 @@ export default function AllUsersPage() {
                                       variant="outline"
                                       disabled={actionLoading === user._id}
                                       onClick={() =>
-                                        handleStatusChange(user, 'active')
+                                        openStatusDialog(user, 'active')
                                       }
                                       className="border-emerald-200 text-emerald-700 hover:bg-emerald-50"
                                     >
@@ -457,6 +471,91 @@ export default function AllUsersPage() {
           </div>
         </Reveal>
       </div>
+
+      {/* Block / Unblock Confirmation Dialog */}
+      <AlertDialog
+        open={statusDialogOpen}
+        onOpenChange={open => {
+          setStatusDialogOpen(open);
+
+          if (!open && actionLoading === null) {
+            setSelectedStatusUser(null);
+            setNewStatus(null);
+          }
+        }}
+      >
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-heading text-xl text-[#253B3B]">
+              {newStatus === 'blocked' ? 'Block User?' : 'Unblock User?'}
+            </AlertDialogTitle>
+
+            <AlertDialogDescription>
+              {newStatus === 'blocked'
+                ? 'This user will no longer be able to access protected features. Are you sure you want to block this account?'
+                : 'This user will regain access to protected features. Are you sure you want to unblock this account?'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          {selectedStatusUser && (
+            <div className="flex items-center gap-4 rounded-xl border border-[#E5DED5] bg-[#F7F3ED] p-4">
+              <div className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white text-[#641C32]">
+                {selectedStatusUser.image ? (
+                  <Image
+                    src={selectedStatusUser.image}
+                    alt={selectedStatusUser.name}
+                    fill
+                    sizes="48px"
+                    className="object-cover"
+                    unoptimized
+                  />
+                ) : (
+                  <UserRound size={22} />
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <p className="font-semibold text-[#253B3B]">
+                  {selectedStatusUser.name}
+                </p>
+
+                <p className="truncate text-sm text-[#737773]">
+                  {selectedStatusUser.email}
+                </p>
+
+                <p className="mt-1 text-xs capitalize text-[#737773]">
+                  Current status: {selectedStatusUser.status}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={actionLoading !== null}>
+              Cancel
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              disabled={actionLoading !== null}
+              onClick={event => {
+                event.preventDefault();
+                void handleStatusChange();
+              }}
+              className={
+                newStatus === 'blocked'
+                  ? 'bg-red-600 text-white hover:bg-red-700'
+                  : 'bg-emerald-600 text-white hover:bg-emerald-700'
+              }
+            >
+              {actionLoading
+                ? 'Processing...'
+                : newStatus === 'blocked'
+                  ? 'Yes, Block User'
+                  : 'Yes, Unblock User'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* Role Change Confirmation Dialog */}
       <AlertDialog
